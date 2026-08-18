@@ -1,0 +1,13 @@
+
+spring:
+  application:
+    name: calendar-app
+  thymeleaf:
+    cache: false
+    prefix: classpath:/templates/
+    suffix: .html
+    mode: HTML
+    encoding: UTF-8
+    check-template-location: true
+server:
+  port: 8080

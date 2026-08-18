@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendar</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .year-selector {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .year-selector form {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .year-selector label {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .year-selector input {
+            padding: 10px 15px;
+            border: 2px solid #667eea;
+            border-radius: 5px;
+            font-size: 16px;
+            width: 120px;
+        }
+
+        .year-selector button {
+            padding: 10px 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .year-selector button:hover {
+            transform: scale(1.05);
+        }
+
+        .error-message {
+            background: #ff6b6b;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .calendar-info {
+            text-align: center;
+            color: white;
+            margin-bottom: 24px;
+            font-size: 1.25em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .month {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .month h3 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 2px;
+            margin-bottom: 10px;
+        }
+
+        .weekday {
+            text-align: center;
+            font-weight: bold;
+            color: #666;
+            font-size: 0.85em;
+            padding: 5px;
+        }
+
+        .days-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 2px;
+        }
+
+        .day {
+            text-align: center;
+            padding: 8px 5px;
+            border-radius: 5px;
+            font-size: 0.9em;
+            min-height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .day.valid {
+            background: #f8f9fa;
+            color: #333;
+        }
+
+        .day.valid:hover {
+            background: #667eea;
+            color: white;
+            cursor: default;
+        }
+
+        .day.weekend {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .day.weekend:hover {
+            background: #c62828;
+            color: white;
+        }
+
+        .day.empty {
+            background: transparent;
+        }
+
+        .info-section {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .info-section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .info-section p {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="info-section">
+        <h2>О программе</h2>
+        <p>Это приложение может отображать Грегорианский календарь для любого года после 1600</p>
+        <p><strong>Ответ на вопрос</strong> Всего существует 14 уникальных календарей</p>
+        <ul style="margin-left: 20px; color: #666;">
+            <li>7 для невисокосных годов (начиная с каждого дня недели)</li>
+            <li>7 для високосных годов (начиная с каждого дня недели)</li>
+        </ul>
+    </div>
+
+    <h1>📅 Календарь на <span th:text="${calendarYear != null ? calendarYear.year : currentYear}"></span> год</h1>
+    <div th:if="${calendarYear != null}" class="calendar-info">
+        <p><strong>Тип календаря:</strong> <span th:text="${calendarYear.calendarDescription}"></span></p>
+    </div>
+
+    <div class="year-selector">
+        <form action="/" method="get">
+            <label for="year">Введите год:</label>
+            <input type="number" id="year" name="year"
+                   th:value="${calendarYear != null ? calendarYear.year : currentYear}"
+                   min="1601" required>
+            <button type="submit">Показать календарь</button>
+        </form>
+    </div>
+
+    <div th:if="${error}" class="error-message">
+        <p th:text="${error}"></p>
+    </div>
+
+    <div th:if="${calendarYear != null}" class="calendar-grid">
+        <div class="month" th:each="month : ${calendarYear.allMonths}">
+            <h3 th:text="${month.monthName} + ' ' + ${calendarYear.year}"></h3>
+
+            <div class="weekdays">
+                <div class="weekday">Пн</div>
+                <div class="weekday">Вт</div>
+                <div class="weekday">Ср</div>
+                <div class="weekday">Чт</div>
+                <div class="weekday">Пт</div>
+                <div class="weekday">Сб</div>
+                <div class="weekday">Вс</div>
+            </div>
+
+            <!-- Отображение всех дней в единой сетке -->
+            <div class="days-grid">
+                <th:block th:each="week : ${month.weeks}">
+                    <div th:each="day : ${week}"
+                         th:class="${'day ' + (day.valid ? (day.weekend ? 'weekend' : 'valid') : 'empty')}"
+                         th:text="${day.valid ? day.dayNumber : ''}">
+                    </div>
+                </th:block>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
