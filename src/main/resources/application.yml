@@ -1,3 +1,32 @@
+calendar:
+  weekend:
+    days:
+      - SATURDAY
+      - SUNDAY
+  structure:
+    weekdays:
+      - MONDAY
+      - TUESDAY
+      - WEDNESDAY
+      - THURSDAY
+      - FRIDAY
+      - SATURDAY
+      - SUNDAY
+    leap-month: FEBRUARY
+    leap-extra-days: 1
+    month-lengths:
+      JANUARY: 31
+      FEBRUARY: 28
+      MARCH: 31
+      APRIL: 30
+      MAY: 31
+      JUNE: 30
+      JULY: 31
+      AUGUST: 31
+      SEPTEMBER: 30
+      OCTOBER: 31
+      NOVEMBER: 30
+      DECEMBER: 31
 
 spring:
   application:
@@ -9,5 +38,12 @@ spring:
     mode: HTML
     encoding: UTF-8
     check-template-location: true
+
 server:
   port: 8080
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs

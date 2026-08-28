@@ -188,31 +188,48 @@
             line-height: 1.6;
             margin-bottom: 10px;
         }
+
+        .info-section a {
+            color: #667eea;
+        }
     </style>
 </head>
 <body>
 <div class="container">
     <div class="info-section">
         <h2>О программе</h2>
-        <p>Это приложение может отображать Грегорианский календарь для любого года после 1600</p>
-        <p><strong>Ответ на вопрос</strong> Всего существует 14 уникальных календарей</p>
-        <ul style="margin-left: 20px; color: #666;">
-            <li>7 для невисокосных годов (начиная с каждого дня недели)</li>
-            <li>7 для високосных годов (начиная с каждого дня недели)</li>
-        </ul>
+        <p>Приложение строит григорианский календарь для любого года начиная с 1601.</p>
+        <p><strong>14 уникальных типов календаря:</strong> 7 первых дней недели × обычный или високосный год.</p>
+        <p>
+            REST API и Swagger:
+            <a href="/swagger-ui.html">/swagger-ui.html</a>
+        </p>
     </div>
 
-    <h1>📅 Календарь на <span th:text="${calendarYear != null ? calendarYear.year : currentYear}"></span> год</h1>
-    <div th:if="${calendarYear != null}" class="calendar-info">
-        <p><strong>Тип календаря:</strong> <span th:text="${calendarYear.calendarDescription}"></span></p>
+    <h1>
+        Календарь на
+        <span th:text="${calendar != null ? calendar.year : currentYear}"></span>
+        год
+    </h1>
+
+    <div th:if="${calendar != null}" class="calendar-info">
+        <p>
+            <strong>Тип календаря:</strong>
+            <span th:text="${calendar.calendarDescription}"></span>
+        </p>
     </div>
 
     <div class="year-selector">
         <form action="/" method="get">
             <label for="year">Введите год:</label>
-            <input type="number" id="year" name="year"
-                   th:value="${calendarYear != null ? calendarYear.year : currentYear}"
-                   min="1601" required>
+            <input
+                    type="number"
+                    id="year"
+                    name="year"
+                    th:value="${calendar != null ? calendar.year : currentYear}"
+                    min="1601"
+                    required
+            >
             <button type="submit">Показать календарь</button>
         </form>
     </div>
@@ -221,27 +238,29 @@
         <p th:text="${error}"></p>
     </div>
 
-    <div th:if="${calendarYear != null}" class="calendar-grid">
-        <div class="month" th:each="month : ${calendarYear.allMonths}">
-            <h3 th:text="${month.monthName} + ' ' + ${calendarYear.year}"></h3>
+    <div th:if="${calendar != null}" class="calendar-grid">
+        <div class="month" th:each="month : ${calendar.months}">
+            <h3 th:text="${month.name + ' ' + calendar.year}"></h3>
 
-            <div class="weekdays">
-                <div class="weekday">Пн</div>
-                <div class="weekday">Вт</div>
-                <div class="weekday">Ср</div>
-                <div class="weekday">Чт</div>
-                <div class="weekday">Пт</div>
-                <div class="weekday">Сб</div>
-                <div class="weekday">Вс</div>
+            <div class="weekdays"
+                 th:style="'grid-template-columns: repeat(' + ${calendar.weekdays.size()} + ', 1fr)'">
+                <div
+                        class="weekday"
+                        th:each="weekday : ${calendar.weekdays}"
+                        th:text="${weekday.shortName}"
+                ></div>
             </div>
 
-            <!-- Отображение всех дней в единой сетке -->
-            <div class="days-grid">
+            <div class="days-grid"
+                 th:style="'grid-template-columns: repeat(' + ${calendar.weekdays.size()} + ', 1fr)'">
                 <th:block th:each="week : ${month.weeks}">
-                    <div th:each="day : ${week}"
-                         th:class="${'day ' + (day.valid ? (day.weekend ? 'weekend' : 'valid') : 'empty')}"
-                         th:text="${day.valid ? day.dayNumber : ''}">
-                    </div>
+                    <div
+                            th:each="day : ${week.days}"
+                            th:class="${day.empty
+                                ? 'day empty'
+                                : (day.weekend ? 'day weekend' : 'day valid')}"
+                            th:text="${day.empty ? '' : day.number}"
+                    ></div>
                 </th:block>
             </div>
         </div>

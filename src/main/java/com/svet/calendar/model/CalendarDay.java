@@ -1,32 +1,40 @@
 package com.svet.calendar.model;
 
-public class CalendarDay {
-    private int dayNumber;
-    private String dayOfWeek;
-    private boolean isValid;
+import java.util.Objects;
 
-    public CalendarDay(int dayNumber, String dayOfWeek, boolean isValid) {
-        this.dayNumber = dayNumber;
+public final class CalendarDay {
+
+    private static final CalendarDay EMPTY = new CalendarDay(null, null);
+
+    private final Integer number;
+    private final DayOfWeek dayOfWeek;
+
+    private CalendarDay(Integer number, DayOfWeek dayOfWeek) {
+        this.number = number;
         this.dayOfWeek = dayOfWeek;
-        this.isValid = isValid;
     }
 
-    public int getDayNumber() {
-        return dayNumber;
-    }
-
-    public String getDayOfWeek() {
-        return dayOfWeek;
-    }
-
-    public boolean isValid() {
-        return isValid;
-    }
-
-    public boolean isWeekend() {
-        if (!isValid) {
-            return false;
+    public static CalendarDay of(int number, DayOfWeek dayOfWeek) {
+        if (number < 1) {
+            throw new IllegalArgumentException("Day number must be positive");
         }
-        return "SATURDAY".equals(dayOfWeek) || "SUNDAY".equals(dayOfWeek);
+        Objects.requireNonNull(dayOfWeek, "dayOfWeek");
+        return new CalendarDay(number, dayOfWeek);
+    }
+
+    public static CalendarDay empty() {
+        return EMPTY;
+    }
+
+    public boolean isEmpty() {
+        return number == null;
+    }
+
+    public Integer getNumber() {
+        return number;
+    }
+
+    public DayOfWeek getDayOfWeek() {
+        return dayOfWeek;
     }
 }

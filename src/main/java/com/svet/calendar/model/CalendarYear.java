@@ -1,66 +1,44 @@
 package com.svet.calendar.model;
 
-import java.time.DayOfWeek;
-import java.time.LocalDate;
-import java.time.Year;
-import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
-public class CalendarYear {
-    private int year;
-    private List<CalendarMonth> months;
+public final class CalendarYear {
 
-    public CalendarYear(int year) {
-        if (year <= 1600) {
-            throw new IllegalArgumentException("Year must be greater than 1600 (Gregorian calendar)");
-        }
+    private final int year;
+    private final CalendarKey calendarType;
+    private final List<CalendarMonth> months;
 
+    public CalendarYear(int year, CalendarKey calendarType, List<CalendarMonth> months) {
         this.year = year;
-        this.months = new ArrayList<>();
-
-        // Создание 12 месяцев для года
-        for (int month = 1; month <= 12; month++) {
-            months.add(new CalendarMonth(year, month));
-        }
-    }
-
-    public CalendarMonth getMonth(int monthNumber) {
-        if (monthNumber < 1 || monthNumber > 12) {
-            throw new IllegalArgumentException("Month must be between 1 and 12");
-        }
-        return months.get(monthNumber - 1);
-    }
-
-    public List<CalendarMonth> getAllMonths() {
-        return months;
+        this.calendarType = Objects.requireNonNull(calendarType, "calendarType");
+        this.months = List.copyOf(Objects.requireNonNull(months, "months"));
     }
 
     public int getYear() {
         return year;
     }
 
-    public String getCalendarDescription() {
-        DayOfWeek firstDay = LocalDate.of(year, 1, 1).getDayOfWeek();
-        String dayName = getRussianDayOfWeek(firstDay);
-        return (Year.isLeap(year) ? "Високосный" : "Обычный") +
-                " год, начинается с " + dayName;
+    public CalendarKey getCalendarType() {
+        return calendarType;
     }
 
-    private String getRussianDayOfWeek(DayOfWeek dayOfWeek) {
-        return switch (dayOfWeek) {
-            case MONDAY -> "понедельника";
-            case TUESDAY -> "вторника";
-            case WEDNESDAY -> "среды";
-            case THURSDAY -> "четверга";
-            case FRIDAY -> "пятницы";
-            case SATURDAY -> "субботы";
-            case SUNDAY -> "воскресенья";
-        };
+    public List<CalendarMonth> getMonths() {
+        return months;
     }
 
-    public String getDayOfWeek(int day, int month) {
-        return LocalDate.of(year, month, day)
-                .getDayOfWeek()
-                .toString();
+    public int monthCount() {
+        return months.size();
+    }
+
+    public Optional<CalendarMonth> findMonth(int monthNumber) {
+        return months.stream()
+                .filter(month -> month.getMonth().getNumber() == monthNumber)
+                .findFirst();
+    }
+
+    public Optional<CalendarDay> findDay(int monthNumber, int dayNumber) {
+        return findMonth(monthNumber).flatMap(month -> month.findDay(dayNumber));
     }
 }
